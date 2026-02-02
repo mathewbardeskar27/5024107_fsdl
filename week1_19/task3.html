@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Inventory Management System</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f1f1f1;
+}
+
+/* APP LAYOUT */
+.app {
+  max-width: 1200px;
+  margin: 30px auto;
+  background: white;
+  box-shadow: 0 10px 35px rgba(0,0,0,0.25);
+}
+
+/* HEADER */
+header {
+  padding: 20px;
+  border-bottom: 1px solid #ccc;
+}
+
+header h1 {
+  margin: 0;
+}
+
+/* GRID */
+.container {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+}
+
+/* SIDEBAR */
+.sidebar {
+  padding: 20px;
+  border-right: 1px solid #ddd;
+}
+
+.sidebar input,
+.sidebar button {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 10px;
+}
+
+/* MAIN */
+.main {
+  padding: 20px;
+}
+
+.stats {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.stat {
+  flex: 1;
+  padding: 15px;
+  border: 1px solid #ccc;
+  text-align: center;
+}
+
+/* TABLE */
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th, td {
+  border: 1px solid #aaa;
+  padding: 10px;
+  text-align: center;
+}
+
+.actions button {
+  margin: 0 4px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<header>
+  <h1>Inventory & Sales Management</h1>
+  <p>Business stock control system</p>
+</header>
+
+<div class="container">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <h3>Add Product</h3>
+
+    <input id="pname" placeholder="Product Name">
+    <input id="price" type="number" placeholder="Price">
+    <input id="qty" type="number" placeholder="Quantity">
+
+    <button onclick="addProduct()">Add to Inventory</button>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <div class="stats">
+      <div class="stat">
+        <p>Total Products</p>
+        <h2 id="totalProducts">0</h2>
+      </div>
+      <div class="stat">
+        <p>Total Stock Value</p>
+        <h2>₹ <span id="stockValue">0</span></h2>
+      </div>
+    </div>
+
+    <h3>Inventory List</h3>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Price</th>
+          <th>Quantity</th>
+          <th>Value</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="table"></tbody>
+    </table>
+
+  </div>
+
+</div>
+</div>
+
+<script>
+let inventory = JSON.parse(localStorage.getItem("inventory")) || [];
+
+function addProduct() {
+  if (!pname.value || !price.value || !qty.value) return;
+
+  inventory.push({
+    name: pname.value,
+    price: Number(price.value),
+    qty: Number(qty.value)
+  });
+
+  pname.value = "";
+  price.value = "";
+  qty.value = "";
+
+  save();
+}
+
+function sell(index) {
+  if (inventory[index].qty > 0) {
+    inventory[index].qty--;
+    save();
+  }
+}
+
+function removeProduct(index) {
+  inventory.splice(index, 1);
+  save();
+}
+
+function save() {
+  localStorage.setItem("inventory", JSON.stringify(inventory));
+  render();
+}
+
+function render() {
+  table.innerHTML = "";
+  let totalValue = 0;
+
+  inventory.forEach((p, i) => {
+    let value = p.price * p.qty;
+    totalValue += value;
+
+    table.innerHTML += `
+      <tr>
+        <td>${p.name}</td>
+        <td>₹${p.price}</td>
+        <td>${p.qty}</td>
+        <td>₹${value}</td>
+        <td class="actions">
+          <button onclick="sell(${i})">Sell</button>
+          <button onclick="removeProduct(${i})">Delete</button>
+        </td>
+      </tr>
+    `;
+  });
+
+  totalProducts.innerText = inventory.length;
+  stockValue.innerText = totalValue;
+}
+
+render();
+</script>
+
+</body>
+</html>

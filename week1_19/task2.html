@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Student Result Analyzer</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial;
+  background: #eef2f7;
+}
+
+.box {
+  width: 500px;
+  margin: 60px auto;
+  background: white;
+  padding: 30px;
+  border-radius: 10px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+
+h2 {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+input {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 10px;
+}
+
+button {
+  width: 100%;
+  padding: 10px;
+  background: #4CAF50;
+  border: none;
+  color: white;
+  font-size: 16px;
+}
+
+.result {
+  margin-top: 20px;
+  padding: 15px;
+  background: #f4f4f4;
+  border-radius: 6px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+  <h2>Result Analyzer</h2>
+
+  <input id="m1" placeholder="Subject 1 Marks">
+  <input id="m2" placeholder="Subject 2 Marks">
+  <input id="m3" placeholder="Subject 3 Marks">
+
+  <button onclick="analyze()">Analyze Result</button>
+
+  <div class="result" id="out"></div>
+</div>
+
+<script>
+function analyze() {
+  let total = +m1.value + +m2.value + +m3.value;
+  let avg = total / 3;
+
+  let grade =
+    avg >= 85 ? "A+" :
+    avg >= 70 ? "A" :
+    avg >= 55 ? "B" : "C";
+
+  let remark =
+    avg >= 85 ? "Excellent Performance" :
+    avg >= 70 ? "Very Good" :
+    avg >= 55 ? "Good, Keep Improving" :
+    "Needs Improvement";
+
+  out.innerHTML = `
+    <b>Total:</b> ${total}<br>
+    <b>Average:</b> ${avg.toFixed(2)}<br>
+    <b>Grade:</b> ${grade}<br>
+    <b>Remark:</b> ${remark}
+  `;
+}
+</script>
+
+</body>
+</html>

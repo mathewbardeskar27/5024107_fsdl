@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Attendance Management System</title>
+
+<style>
+body {
+  font-family: Arial;
+  background: #f3f3f3;
+}
+
+.app {
+  width: 900px;
+  margin: 40px auto;
+  background: white;
+  padding: 20px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+header {
+  border-bottom: 1px solid #ccc;
+  margin-bottom: 20px;
+}
+
+input, button {
+  padding: 8px;
+  margin-right: 5px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th, td {
+  border: 1px solid #999;
+  padding: 8px;
+  text-align: center;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<header>
+  <h2>Attendance Management System</h2>
+  <p>Offline classroom register</p>
+</header>
+
+<input id="studentName" placeholder="Student Name">
+<button onclick="addStudent()">Add Student</button>
+
+<p>Total Students: <b id="count">0</b></p>
+
+<table>
+<thead>
+  <tr>
+    <th>Name</th>
+    <th>Status</th>
+    <th>Action</th>
+  </tr>
+</thead>
+<tbody id="table"></tbody>
+</table>
+
+</div>
+
+<script>
+let students = JSON.parse(localStorage.getItem("students")) || [];
+
+function addStudent() {
+  if (!studentName.value.trim()) return;
+
+  students.push({
+    name: studentName.value,
+    present: false
+  });
+
+  studentName.value = "";
+  save();
+}
+
+function toggle(index) {
+  students[index].present = !students[index].present;
+  save();
+}
+
+function save() {
+  localStorage.setItem("students", JSON.stringify(students));
+  render();
+}
+
+function render() {
+  table.innerHTML = "";
+  students.forEach((s, i) => {
+    table.innerHTML += `
+      <tr>
+        <td>${s.name}</td>
+        <td>${s.present ? "Present" : "Absent"}</td>
+        <td>
+          <button onclick="toggle(${i})">Toggle</button>
+        </td>
+      </tr>
+    `;
+  });
+  count.innerText = students.length;
+}
+
+render();
+</script>
+
+</body>
+</html>

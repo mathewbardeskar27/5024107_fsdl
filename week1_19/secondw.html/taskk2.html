@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Digital Identity Card Generator</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+*{
+  box-sizing:border-box;
+  font-family:'Poppins',sans-serif;
+}
+
+html,body{
+  height:100%;
+  margin:0;
+}
+
+body{
+  background:linear-gradient(135deg,#141e30,#243b55);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+/* MAIN LAYOUT */
+.app{
+  width:90%;
+  max-width:1200px;
+  display:grid;
+  grid-template-columns:420px 1fr;
+  gap:30px;
+}
+
+/* FORM PANEL */
+.form-panel{
+  background:rgba(255,255,255,0.15);
+  backdrop-filter:blur(14px);
+  padding:30px;
+  border-radius:20px;
+  color:white;
+}
+
+.form-panel h1{
+  margin-top:0;
+}
+
+input,select{
+  width:100%;
+  padding:12px;
+  margin-bottom:14px;
+  border-radius:12px;
+  border:none;
+  outline:none;
+  font-size:14px;
+}
+
+/* BUTTON */
+button{
+  width:100%;
+  padding:14px;
+  border:none;
+  border-radius:14px;
+  background:linear-gradient(135deg,#00c6ff,#0072ff);
+  color:white;
+  font-size:16px;
+  font-weight:600;
+  cursor:pointer;
+  transition:transform .2s, box-shadow .2s;
+}
+
+button:hover{
+  transform:translateY(-2px);
+  box-shadow:0 15px 30px rgba(0,0,0,.35);
+}
+
+/* CARD PREVIEW */
+.preview{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+/* ID CARD */
+.card{
+  width:360px;
+  height:220px;
+  background:linear-gradient(135deg,#ffffff,#e6e9f0);
+  border-radius:20px;
+  padding:20px;
+  box-shadow:0 20px 40px rgba(0,0,0,.35);
+  position:relative;
+}
+
+.card::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:20px;
+  background:linear-gradient(135deg,transparent,rgba(0,0,0,.1));
+}
+
+.company{
+  font-weight:600;
+  font-size:18px;
+  letter-spacing:1px;
+}
+
+.role{
+  font-size:12px;
+  opacity:.7;
+}
+
+.details{
+  margin-top:20px;
+  font-size:14px;
+}
+
+.details div{
+  margin-bottom:6px;
+}
+
+.id-footer{
+  position:absolute;
+  bottom:16px;
+  width:100%;
+  font-size:11px;
+  opacity:.6;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+  <!-- INPUT PANEL -->
+  <div class="form-panel">
+    <h1>🆔 Identity Card Generator</h1>
+
+    <input id="name" placeholder="Full Name">
+    <input id="roll" placeholder="Roll / Employee ID">
+    <input id="dept" placeholder="Department">
+    <select id="role">
+      <option>Member</option>
+      <option>Manager</option>
+      <option>Administrator</option>
+      <option>Supervisor</option>
+    </select>
+
+    <button onclick="generate()">Generate Card</button>
+  </div>
+
+  <!-- CARD PREVIEW -->
+  <div class="preview">
+    <div class="card">
+      <div class="company">ORGANIZATION</div>
+      <div class="role" id="r">Member</div>
+
+      <div class="details">
+        <div><b>Name:</b> <span id="n">—</span></div>
+        <div><b>ID:</b> <span id="i">—</span></div>
+        <div><b>Dept:</b> <span id="d">—</span></div>
+      </div>
+
+      <div class="id-footer">
+        Issued: <span id="date"></span> | Card ID: <span id="cid"></span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function generate(){
+  n.innerText = name.value || "—";
+  i.innerText = roll.value || "—";
+  d.innerText = dept.value || "—";
+  r.innerText = role.value;
+
+  date.innerText = new Date().toLocaleDateString();
+  cid.innerText = "ID-" + Math.floor(Math.random()*100000);
+}
+</script>
+
+</body>
+</html>

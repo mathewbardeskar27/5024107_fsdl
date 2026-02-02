@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Task Priority Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+html,body{height:100%;margin:0;font-family:Inter}
+body{
+  background:linear-gradient(135deg,#667eea,#764ba2);
+  padding:30px;
+}
+.app{
+  max-width:900px;
+  margin:auto;
+}
+h1{color:white}
+.card{
+  background:white;
+  border-radius:16px;
+  padding:20px;
+  margin-bottom:15px;
+  box-shadow:0 15px 30px rgba(0,0,0,.2);
+}
+select,input,button{
+  padding:10px;border-radius:10px;border:1px solid #ccc
+}
+button{
+  background:#111;color:white;border:none
+}
+.task{margin-top:10px}
+.high{border-left:6px solid red}
+.medium{border-left:6px solid orange}
+.low{border-left:6px solid green}
+</style>
+</head>
+<body>
+
+<div class="app">
+<h1>🧠 Task Priority Manager</h1>
+
+<div class="card">
+<input id="task" placeholder="Task description">
+<select id="priority">
+  <option value="high">High</option>
+  <option value="medium">Medium</option>
+  <option value="low">Low</option>
+</select>
+<button onclick="add()">Add</button>
+</div>
+
+<div id="list"></div>
+</div>
+
+<script>
+let tasks=[];
+function add(){
+  tasks.push({text:task.value,priority:priority.value});
+  task.value="";
+  render();
+}
+function render(){
+  list.innerHTML="";
+  tasks.forEach(t=>{
+    list.innerHTML+=`
+      <div class="card task ${t.priority}">
+        ${t.text} (${t.priority.toUpperCase()})
+      </div>`;
+  });
+}
+</script>
+</body>
+</html>

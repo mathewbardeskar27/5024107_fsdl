@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Focus Task Manager</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f2f2f2;
+}
+
+.app {
+  max-width: 900px;
+  margin: 40px auto;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  overflow: hidden;
+}
+
+header {
+  padding: 20px;
+  border-bottom: 1px solid #ccc;
+}
+
+header h1 {
+  margin: 0;
+}
+
+.container {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+}
+
+.sidebar {
+  padding: 20px;
+  border-right: 1px solid #ddd;
+}
+
+.sidebar input,
+.sidebar button {
+  width: 100%;
+  padding: 10px;
+  margin-top: 10px;
+}
+
+.stats {
+  margin-top: 20px;
+  font-size: 14px;
+}
+
+.main {
+  padding: 20px;
+}
+
+.task {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px;
+  border-bottom: 1px solid #ddd;
+}
+
+.task.done span {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+.task button {
+  margin-left: 5px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<header>
+  <h1>Focus Task Manager</h1>
+  <p>Minimal productivity system</p>
+</header>
+
+<div class="container">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <h3>Add Task</h3>
+    <input id="taskInput" placeholder="Task description">
+    <button onclick="addTask()">Add Task</button>
+
+    <div class="stats">
+      <p>Total Tasks: <b id="total">0</b></p>
+      <p>Completed: <b id="completed">0</b></p>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <h3>Your Tasks</h3>
+    <div id="taskList"></div>
+  </div>
+
+</div>
+</div>
+
+<script>
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+function addTask() {
+  if (!taskInput.value.trim()) return;
+
+  tasks.push({
+    text: taskInput.value,
+    done: false
+  });
+
+  taskInput.value = "";
+  save();
+}
+
+function toggle(index) {
+  tasks[index].done = !tasks[index].done;
+  save();
+}
+
+function removeTask(index) {
+  tasks.splice(index, 1);
+  save();
+}
+
+function save() {
+  localStorage.setItem("tasks", JSON.stringify(tasks));
+  render();
+}
+
+function render() {
+  taskList.innerHTML = "";
+  let doneCount = 0;
+
+  tasks.forEach((t, i) => {
+    if (t.done) doneCount++;
+
+    taskList.innerHTML += `
+      <div class="task ${t.done ? "done" : ""}">
+        <span>${t.text}</span>
+        <div>
+          <button onclick="toggle(${i})">Done</button>
+          <button onclick="removeTask(${i})">Delete</button>
+        </div>
+      </div>
+    `;
+  });
+
+  total.innerText = tasks.length;
+  completed.innerText = doneCount;
+}
+
+render();
+</script>
+
+</body>
+</html>

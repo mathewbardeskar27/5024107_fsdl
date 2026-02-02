@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Incident Command Center</title>
+<style>
+html, body {
+  height: 100%;
+  margin: 0;
+  font-family: system-ui, Arial;
+  background: #f3f3f3;
+}
+
+.app {
+  height: 100%;
+  display: grid;
+  grid-template-columns: 300px 1fr 320px;
+  background: white;
+}
+
+.panel {
+  padding: 20px;
+  border-right: 1px solid #ccc;
+  overflow-y: auto;
+}
+
+.panel:last-child {
+  border-right: none;
+  border-left: 1px solid #ccc;
+}
+
+h2 { margin-top: 0; }
+
+input, select, button {
+  width: 100%;
+  padding: 8px;
+  margin-bottom: 10px;
+}
+
+.incident {
+  border: 1px solid #aaa;
+  padding: 10px;
+  margin-bottom: 10px;
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<!-- LEFT -->
+<div class="panel">
+  <h2>New Incident</h2>
+  <input id="title" placeholder="Incident title">
+  <select id="severity">
+    <option>Low</option>
+    <option>Medium</option>
+    <option>High</option>
+    <option>Critical</option>
+  </select>
+  <button onclick="create()">Report Incident</button>
+</div>
+
+<!-- CENTER -->
+<div class="panel">
+  <h2>Active Incidents</h2>
+  <div id="list"></div>
+</div>
+
+<!-- RIGHT -->
+<div class="panel">
+  <h2>Activity Log</h2>
+  <div id="log"></div>
+</div>
+
+</div>
+
+<script>
+let incidents = [];
+let logs = [];
+
+function log(msg) {
+  logs.unshift(new Date().toLocaleTimeString() + " — " + msg);
+  render();
+}
+
+function create() {
+  incidents.push({
+    id: Date.now(),
+    title: title.value,
+    severity: severity.value,
+    status: "OPEN"
+  });
+  log("Incident created: " + title.value);
+  title.value = "";
+}
+
+function resolve(id) {
+  let i = incidents.find(x => x.id === id);
+  i.status = "RESOLVED";
+  log("Incident resolved: " + i.title);
+}
+
+function render() {
+  list.innerHTML = incidents.map(i => `
+    <div class="incident">
+      <b>${i.title}</b><br>
+      Severity: ${i.severity}<br>
+      Status: ${i.status}<br>
+      ${i.status === "OPEN" ? `<button onclick="resolve(${i.id})">Resolve</button>` : ""}
+    </div>
+  `).join("");
+
+  log.innerHTML = logs.map(l => `<div>${l}</div>`).join("");
+}
+
+render();
+</script>
+</body>
+</html>

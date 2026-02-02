@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Work Order Management System</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: system-ui, Arial;
+  background: #f4f4f4;
+}
+
+/* LAYOUT */
+.app {
+  max-width: 1300px;
+  margin: 30px auto;
+  background: #fff;
+  box-shadow: 0 15px 40px rgba(0,0,0,.25);
+}
+
+header {
+  padding: 20px;
+  border-bottom: 1px solid #ccc;
+}
+
+header h1 { margin: 0; }
+
+.grid {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+}
+
+/* SIDEBAR */
+.sidebar {
+  border-right: 1px solid #ddd;
+  padding: 20px;
+}
+
+.sidebar h3 {
+  margin-top: 0;
+}
+
+input, select, button {
+  width: 100%;
+  padding: 8px;
+  margin-bottom: 10px;
+}
+
+/* MAIN */
+.main {
+  padding: 20px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.stat {
+  border: 1px solid #aaa;
+  padding: 10px;
+  text-align: center;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th, td {
+  border: 1px solid #999;
+  padding: 8px;
+  text-align: center;
+}
+
+.actions button {
+  margin: 2px;
+}
+
+/* LOG */
+.log {
+  max-height: 200px;
+  overflow-y: auto;
+  font-size: 13px;
+  border-top: 1px solid #ccc;
+  padding-top: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<header>
+  <h1>Work Order & Asset Management</h1>
+  <p>Enterprise maintenance control system</p>
+</header>
+
+<div class="grid">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <h3>Create Asset</h3>
+  <input id="assetName" placeholder="Asset Name">
+  <button onclick="addAsset()">Add Asset</button>
+
+  <hr>
+
+  <h3>Create Work Order</h3>
+  <select id="assetSelect"></select>
+  <input id="issue" placeholder="Issue description">
+  <button onclick="createWorkOrder()">Create Work Order</button>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- STATS -->
+  <div class="stats">
+    <div class="stat">Assets<br><b id="assetCount">0</b></div>
+    <div class="stat">Open<br><b id="openCount">0</b></div>
+    <div class="stat">In Progress<br><b id="progressCount">0</b></div>
+    <div class="stat">Completed<br><b id="doneCount">0</b></div>
+  </div>
+
+  <!-- TABLE -->
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Asset</th>
+        <th>Issue</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="table"></tbody>
+  </table>
+
+  <!-- AUDIT LOG -->
+  <div class="log" id="log"></div>
+
+</div>
+</div>
+</div>
+
+<script>
+/* ===== DATA ===== */
+let assets = JSON.parse(localStorage.getItem("assets")) || [];
+let orders = JSON.parse(localStorage.getItem("orders")) || [];
+let logs = JSON.parse(localStorage.getItem("logs")) || [];
+
+/* ===== HELPERS ===== */
+function save() {
+  localStorage.setItem("assets", JSON.stringify(assets));
+  localStorage.setItem("orders", JSON.stringify(orders));
+  localStorage.setItem("logs", JSON.stringify(logs));
+  render();
+}
+
+function logAction(msg) {
+  logs.unshift(`[${new Date().toLocaleTimeString()}] ${msg}`);
+  if (logs.length > 50) logs.pop();
+}
+
+/* ===== ASSETS ===== */
+function addAsset() {
+  if (!assetName.value) return;
+  assets.push(assetName.value);
+  logAction(`Asset created: ${assetName.value}`);
+  assetName.value = "";
+  save();
+}
+
+/* ===== WORK ORDERS ===== */
+function createWorkOrder() {
+  if (!issue.value) return;
+
+  orders.push({
+    id: Date.now(),
+    asset: assetSelect.value,
+    issue: issue.value,
+    status: "OPEN"
+  });
+
+  logAction(`Work order created for ${assetSelect.value}`);
+  issue.value = "";
+  save();
+}
+
+function transition(id, next) {
+  let o = orders.find(x => x.id === id);
+
+  const rules = {
+    OPEN: ["IN_PROGRESS"],
+    IN_PROGRESS: ["ON_HOLD", "COMPLETED"],
+    ON_HOLD: ["IN_PROGRESS"],
+    COMPLETED: []
+  };
+
+  if (!rules[o.status].includes(next)) return;
+
+  o.status = next;
+  logAction(`Order ${id} → ${next}`);
+  save();
+}
+
+/* ===== RENDER ===== */
+function render() {
+  assetSelect.innerHTML = assets.map(a => `<option>${a}</option>`).join("");
+  assetCount.innerText = assets.length;
+
+  table.innerHTML = "";
+  let open=0, prog=0, done=0;
+
+  orders.forEach(o => {
+    if (o.status==="OPEN") open++;
+    if (o.status==="IN_PROGRESS") prog++;
+    if (o.status==="COMPLETED") done++;
+
+    table.innerHTML += `
+      <tr>
+        <td>${o.id}</td>
+        <td>${o.asset}</td>
+        <td>${o.issue}</td>
+        <td>${o.status}</td>
+        <td class="actions">
+          <button onclick="transition(${o.id},'IN_PROGRESS')">Start</button>
+          <button onclick="transition(${o.id},'ON_HOLD')">Hold</button>
+          <button onclick="transition(${o.id},'COMPLETED')">Complete</button>
+        </td>
+      </tr>
+    `;
+  });
+
+  openCount.innerText = open;
+  progressCount.innerText = prog;
+  doneCount.innerText = done;
+
+  log.innerHTML = logs.map(l => `<div>${l}</div>`).join("");
+}
+
+render();
+</script>
+
+</body>
+</html>
